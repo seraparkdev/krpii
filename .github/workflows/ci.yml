@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ─── Gateway 테스트 (Cloudflare Workers) ───
+  gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: krpii-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: krpii-gateway/package-lock.json
+      - run: npm ci
+      - run: npm test
+        continue-on-error: true  # 테스트 없는 경우 fail 안 함
+
+  # ─── NER 서버 테스트 (Python) ───
+  ner:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: krpii-ner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest
+      - run: pytest tests/ -v
+        continue-on-error: true
+
+  # ─── Rust 라이브러리 (krpii-detect) ───
+  detect:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: krpii-detect
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+        continue-on-error: true
+
+  

@@ -1,0 +1,81 @@
+/**
+ * 가상키 인증 미들웨어.
+ *
+ * 흐름:
+ *   1) Authorization 헤더에서 가상키 추출 (Bearer 또는 x-api-key)
+ *   2) KEYS_KV에서 가상키 정보 + 암호화된 실제키 조회
+ *   3) 실제키를 봉투 복호화
+ *   4) Hono context에 RequestContext 실어줌
+ */
+
+import { createMiddleware } from 'hono/factory';
+import type { Env, RequestContext, VirtualKey } from '../types';
+import { decryptEnvelope } from '../lib/crypto';
+
+const VIRTUAL_KEY_PREFIX = 'kp_';
+
+export const authMiddleware = createMiddleware<{
+  Bindings: Env;
+  Variables: { ctx: RequestContext; realKey: string };
+}>(async (c, next) => {
+  const startMs = Date.now();
+  const requestId = c.req.header('x-request-id') ?? crypto.randomUUID();
+
+  // 1) 가상키 추출 — OpenAI는 Authorization: Bearer, Anthropic은 x-api-key
+  const authHeader = c.req.header('authorization');
+  const xApiKey = c.req.header('x-api-key');
+  let vKey: string | null = null;
+  if (authHeader?.startsWith('Bearer ')) {
+    vKey = authHeader.slice(7).trim();
+  } else if (xApiKey) {
+    vKey = xApiKey.trim();
+  }
+  if (!vKey || !vKey.startsWith(VIRTUAL_KEY_PREFIX)) {
+    return c.json(
+      { error: { message: 'Invalid API key', type: 'authentication_error' } },
+      401,
+    );
+  }
+
+  // 2) KV에서 가상키 메타 조회
+  const vKeyMeta = await c.env.KEYS_KV.get(`vkey:${vKey}`, 'json') as VirtualKey | null;
+  if (!vKeyMeta) {
+    return c.json(
+      { error: { message: 'API key not found or revoked', type: 'authentication_error' } },
+      401,
+    );
+  }
+  if (vKeyMeta.status !== 'active') {
+    return c.json(
+      { error: { message: `Key status: ${vKeyMeta.status}`, type: 'authentication_error' } },
+      403,
+    );
+  }
+
+  // 3) Rate limit (가상키 단위)
+  const rl = await c.env.RATE_LIMITER.limit({ key: vKey });
+  if (!rl.success) {
+    return c.json(
+      { error: { message: 'Rate limit exceeded', type: 'rate_limit_error' } },
+      429,
+    );
+  }
+
+  // 4) 실제 키 봉투 복호화
+  let realKey: string;
+  try {
+    realKey = await decryptEnvelope(vKeyMeta.encrypted_real_key, c.env.KRPII_MASTER_KEY);
+  } catch (err) {
+    console.error('Key decryption failed', err);
+    return c.json(
+      { error: { message: 'Internal error', type: 'server_error' } },
+      500,
+    );
+  }
+
+  c.set('ctx', { request_id: requestId, virtual_key: vKeyMeta, start_ms: startMs });
+  c.set('realKey', realKey);
+  c.header('x-request-id', requestId);
+
+  await next();
+});

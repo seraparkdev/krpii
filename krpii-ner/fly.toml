@@ -1,0 +1,46 @@
+# fly.toml — Fly.io 배포 설정
+# 서울 인근 리전 (NRT=도쿄가 한국에서 가장 가까운 Fly 리전)
+# 한국 리전 미지원이므로, 더 엄격한 데이터 체류가 필요하면
+# Naver Cloud / NHN Cloud / AWS Seoul로 별도 배포 고려.
+
+app = "krpii-ner"
+primary_region = "nrt"  # 도쿄 — 한국에서 약 30-50ms
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ENV = "production"
+  TORCH_THREADS = "2"
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # 트래픽 없을 때 자동 정지 — 무료 티어 / 비용 절감
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 5
+    hard_limit = 10
+
+  # 헬스 체크
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health"
+
+[[vm]]
+  # shared-cpu-1x = 1 vCPU 공유, 256MB RAM
+  # 모델 ~150MB + 추론 버퍼 = 250MB 근처 — 빠듯하지만 작동
+  size = "shared-cpu-1x"
+  memory = "512mb"  # 256mb로도 가능, 안정성 위해 512mb 권장 (월 $3.19)
+
+# Secrets (별도 등록):
+#   fly secrets set NER_API_KEY=<Gateway와 공유하는 키>

@@ -1,0 +1,87 @@
+# ─── 의존성 ───
+node_modules/
+*/node_modules/
+__pycache__/
+*/__pycache__/
+.venv/
+venv/
+target/
+**/target/
+
+# ─── 빌드 산출물 ───
+.next/
+out/
+dist/
+build/
+pkg/
+*.wasm
+.wrangler/
+**/.wrangler/
+
+# ─── 환경 변수 (절대 커밋 X) ───
+.env
+.env.local
+.env.*.local
+.env.production
+*/.env
+*/.env.local
+
+# ─── 시크릿 / 키 ───
+*.pem
+*.key
+secrets/
+.secrets/
+*.crt
+api-keys.txt
+keys.json
+test-key.json
+master-key.txt
+
+# ─── 캐시 ───
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tsbuildinfo
+*.tsbuildinfo
+
+# ─── IDE / OS ───
+.vscode/
+!.vscode/settings.json.example
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ─── 로그 ───
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+
+# ─── 테스트 산출물 ───
+coverage/
+*.lcov
+.nyc_output/
+.coverage
+htmlcov/
+
+# ─── 임시 파일 ───
+*.tmp
+*.bak
+.tmp/
+tmp/
+
+# ─── Cloudflare Workers ───
+worker.js  # 자동 생성된 빌드 산출물
+.dev.vars  # wrangler 로컬 환경 변수
+
+# ─── Fly.io ───
+.fly/
+
+# ─── 개인 메모 (선택) ───
+PROGRESS.md
+TODO.md
+NOTES.md
+private/

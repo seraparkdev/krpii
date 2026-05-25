@@ -1,0 +1,37 @@
+cat > ~/krpii/krpii-gateway/wrangler.toml << 'EOF'
+# ⚠️ 이 파일은 공개 템플릿입니다.
+# 본인 환경의 실제 KV/D1 ID로 교체한 후 사용하세요.
+# 자세한 셋업 가이드: SETUP.md 참조
+
+name = "krpii-gateway"
+main = "src/index.ts"
+compatibility_date = "2025-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers 설정
+[vars]
+KRPII_VERSION = "0.1.0-oss"
+LOG_LEVEL = "info"
+
+# KV namespaces
+# wrangler kv namespace create "KEYS_KV" 로 생성 후 ID 입력
+[[kv_namespaces]]
+binding = "KEYS_KV"
+id = "REPLACE_AFTER_wrangler_kv_namespace_create"
+
+# wrangler kv namespace create "MAPPINGS_KV" 로 생성 후 ID 입력
+[[kv_namespaces]]
+binding = "MAPPINGS_KV"
+id = "REPLACE_AFTER_wrangler_kv_namespace_create"
+
+# D1 database
+# wrangler d1 create krpii-audit 로 생성 후 database_id 입력
+[[d1_databases]]
+binding = "AUDIT_DB"
+database_name = "krpii-audit"
+database_id = "REPLACE_AFTER_wrangler_d1_create"
+
+# 시크릿 (별도 등록 필요):
+# wrangler secret put KRPII_MASTER_KEY
+# wrangler secret put NER_API_KEY
+EOF

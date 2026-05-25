@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KrPII Gateway — 대시보드 디자인 미리보기</title>
+
+<!-- Pretendard + Fraunces + JetBrains Mono -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        ink: {
+          50:  '#FAFAF7', 100: '#F3F2EC', 200: '#E5E3D8', 300: '#C8C5B5',
+          500: '#6B6857', 700: '#2D2C26', 900: '#171612',
+        },
+        cobalt: { 50: '#EEF2FF', 100: '#DDE5FF', 500: '#3D4FE8', 600: '#2A3BCC', 700: '#1F2BA0' },
+        danger: { 50: '#FFF4F0', 500: '#D9421A', 700: '#A52F0F' },
+      },
+      fontFamily: {
+        sans: ['Pretendard', 'system-ui', 'sans-serif'],
+        display: ['Fraunces', 'serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      letterSpacing: { tightest: '-0.04em', title: '-0.02em' },
+      borderRadius: { DEFAULT: '4px', md: '6px', lg: '8px' },
+      boxShadow: { card: '0 1px 0 rgba(23,22,18,0.04)' },
+    }
+  }
+}
+</script>
+
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: 'Pretendard', sans-serif; background: #FAFAF7; color: #171612; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(23,22,18,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(23,22,18,0.018) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  ::selection { background: rgba(61,79,232,0.15); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(200,197,181,0.5); border: 2px solid #FAFAF7;
+  }
+  @keyframes count-up { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
+  .count-up { animation: count-up 400ms ease-out both; }
+  @keyframes page-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .page-enter { animation: page-enter 240ms cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* PII 배지 카테고리 색상 */
+  .pii-identity { background: rgba(124,45,18,0.06); color: #7C2D12; box-shadow: inset 0 0 0 1px rgba(124,45,18,0.15); }
+  .pii-contact  { background: rgba(30,58,138,0.06); color: #1E3A8A; box-shadow: inset 0 0 0 1px rgba(30,58,138,0.15); }
+  .pii-financial{ background: rgba(88,28,135,0.06); color: #581C87; box-shadow: inset 0 0 0 1px rgba(88,28,135,0.15); }
+  .pii-medical  { background: rgba(124,45,18,0.06); color: #7C2D12; box-shadow: inset 0 0 0 1px rgba(124,45,18,0.15); }
+  .pii-location { background: rgba(54,83,20,0.06); color: #365314; box-shadow: inset 0 0 0 1px rgba(54,83,20,0.15); }
+</style>
+</head>
+
+<body class="bg-ink-50 text-ink-900 min-h-screen">
+
+<!-- ─── 사이드바 ─── -->
+<aside class="fixed left-0 top-0 h-full w-60 border-r border-ink-200 bg-ink-50 px-6 py-8 flex flex-col">
+  <div class="flex items-baseline gap-1.5 mb-12">
+    <span class="font-display text-[19px] font-semibold tracking-tightest text-ink-900">KrPII</span>
+    <span class="font-mono text-[10px] uppercase tracking-widest text-ink-500">gateway</span>
+    <span class="w-1 h-1 bg-cobalt-500 rounded-full ml-0.5"></span>
+  </div>
+
+  <nav class="flex-1 space-y-0.5">
+    <a href="#" class="relative block px-3 py-2 text-[13px] rounded-sm text-ink-900 bg-ink-100 font-medium">
+      <span class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-cobalt-500"></span>
+      개요
+    </a>
+    <a href="#" class="block px-3 py-2 text-[13px] rounded-sm text-ink-500 hover:text-ink-700 hover:bg-ink-100/60 transition">가상 키</a>
+    <a href="#" class="block px-3 py-2 text-[13px] rounded-sm text-ink-500 hover:text-ink-700 hover:bg-ink-100/60 transition">감사 로그</a>
+    <a href="#" class="block px-3 py-2 text-[13px] rounded-sm text-ink-500 hover:text-ink-700 hover:bg-ink-100/60 transition">요금</a>
+    <a href="#" class="block px-3 py-2 text-[13px] rounded-sm text-ink-500 hover:text-ink-700 hover:bg-ink-100/60 transition">설정</a>
+  </nav>
+
+  <div class="space-y-3 pt-6 border-t border-ink-200">
+    <div class="flex items-center gap-2">
+      <span class="relative flex h-1.5 w-1.5">
+        <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" style="animation: ping 2s cubic-bezier(0,0,0.2,1) infinite;"></span>
+        <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+      </span>
+      <span class="font-mono text-[10px] uppercase tracking-widest text-ink-500">ICN POP · 정상</span>
+    </div>
+    <div class="font-mono text-[10px] text-ink-300">v0.1.0 · build a3f9d8e</div>
+  </div>
+</aside>
+
+<!-- ─── 메인 ─── -->
+<div class="ml-60 bg-grid min-h-screen page-enter">
+<main class="px-12 py-10 max-w-[1400px]">
+
+  <!-- 헤더 -->
+  <header class="mb-10">
+    <div class="flex items-baseline gap-4 mb-2">
+      <h1 class="font-display text-[36px] leading-none font-semibold tracking-tightest text-ink-900">개요</h1>
+      <span class="font-mono text-[11px] uppercase tracking-widest text-ink-500">2026.05.24 · 일요일</span>
+    </div>
+    <p class="text-[14px] text-ink-500 max-w-[60ch]">
+      최근 7일간 LLM 트래픽과 한국 PII 마스킹 현황. 모든 PII 원본은 메모리에서만 처리되며 영구 저장되지 않습니다.
+    </p>
+  </header>
+
+  <!-- 통계 카드 -->
+  <div class="grid grid-cols-4 gap-3 mb-10">
+    <!-- StatCard 1 -->
+    <div class="bg-ink-50 border border-ink-200 rounded p-5 shadow-card hover:shadow-md transition">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-ink-500 mb-3">이번 주 요청</div>
+      <div class="flex items-baseline gap-2">
+        <span class="font-display text-[32px] leading-none font-semibold tracking-tightest text-ink-900 tabular count-up">11,604</span>
+        <span class="text-[13px] text-ink-500 font-mono">건</span>
+      </div>
+      <div class="mt-2 text-[11px] font-mono text-emerald-700">↑ +12% vs 지난주</div>
+    </div>
+    <div class="bg-ink-50 border border-ink-200 rounded p-5 shadow-card hover:shadow-md transition">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-ink-500 mb-3">PII 탐지</div>
+      <div class="flex items-baseline gap-2">
+        <span class="font-display text-[32px] leading-none font-semibold tracking-tightest text-ink-900 tabular count-up">887</span>
+        <span class="text-[13px] text-ink-500 font-mono">건</span>
+      </div>
+      <div class="mt-2 text-[11px] font-mono text-emerald-700">↑ 7.6% 탐지율</div>
+    </div>
+    <div class="bg-ink-50 border border-ink-200 rounded p-5 shadow-card hover:shadow-md transition">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-ink-500 mb-3">자동 차단</div>
+      <div class="flex items-baseline gap-2">
+        <span class="font-display text-[32px] leading-none font-semibold tracking-tightest text-ink-900 tabular count-up">14</span>
+        <span class="text-[13px] text-ink-500 font-mono">건</span>
+      </div>
+      <div class="mt-2 text-[11px] font-mono text-ink-500">↓ block_on_pii 정책</div>
+    </div>
+    <div class="bg-ink-50 border border-ink-200 rounded p-5 shadow-card hover:shadow-md transition">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-ink-500 mb-3">이번 달 비용</div>
+      <div class="flex items-baseline gap-2">
+        <span class="font-display text-[32px] leading-none font-semibold tracking-tightest text-ink-900 tabular count-up">₩84,210</span>
+      </div>
+      <div class="mt-2 text-[11px] font-mono text-ink-500">예산 32% 사용</div>
+    </div>
+  </div>
+
+  <!-- 차트 + PII 분포 -->
+  <div class="grid grid-cols-3 gap-3 mb-10">
+    <!-- 시계열 -->
+    <div class="col-span-2 bg-ink-50 border border-ink-200 rounded shadow-card">
+      <div class="px-5 py-3.5 border-b border-ink-200 flex items-baseline justify-between">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-widest text-ink-500">요청량 시계열</div>
+          <div class="text-[13px] text-ink-700 mt-0.5">최근 7일</div>
+        </div>
+        <div class="flex items-center gap-4 text-[11px]">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-ink-900"></span> 전체 요청</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-cobalt-500"></span> PII 탐지</span>
+        </div>
+      </div>
+      <div class="p-5">
+        <svg viewBox="0 0 480 220" class="w-full h-auto">
+          <!-- 격자 -->
+          <line x1="32" x2="448" y1="32"  y2="32"  stroke="#E5E3D8" stroke-width="0.5" stroke-dasharray="2 4"/>
+          <line x1="32" x2="448" y1="71"  y2="71"  stroke="#E5E3D8" stroke-width="0.5" stroke-dasharray="2 4"/>
+          <line x1="32" x2="448" y1="110" y2="110" stroke="#E5E3D8" stroke-width="0.5" stroke-dasharray="2 4"/>
+          <line x1="32" x2="448" y1="149" y2="149" stroke="#E5E3D8" stroke-width="0.5" stroke-dasharray="2 4"/>
+          <line x1="32" x2="448" y1="188" y2="188" stroke="#E5E3D8" stroke-width="0.5"/>
+
+          <!-- 영역 -->
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#171612" stop-opacity="0.18"/>
+              <stop offset="1" stop-color="#171612" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M32,73 L101,42 L170,33 L240,46 L309,32 L378,135 L448,124 L448,188 L32,188 Z" fill="url(#grad)" opacity="0.4"/>
+
+          <!-- 메인 라인 -->
+          <path d="M32,73 L101,42 L170,33 L240,46 L309,32 L378,135 L448,124" fill="none" stroke="#171612" stroke-width="1.5" stroke-linejoin="round"/>
+
+          <!-- PII 라인 -->
+          <path d="M32,154 L101,135 L170,124 L240,134 L309,113 L378,170 L448,165" fill="none" stroke="#3D4FE8" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+          <!-- 포인트 + 라벨 -->
+          <g><circle cx="32" cy="73" r="3" fill="#171612"/><circle cx="32" cy="73" r="6" fill="#171612" opacity="0.08"/><text x="32" y="212" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#6B6857">월</text></g>
+          <g><circle cx="101" cy="42" r="3" fill="#171612"/><circle cx="101" cy="42" r="6" fill="#171612" opacity="0.08"/><text x="101" y="212" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#6B6857">화</text></g>
+          <g><circle cx="170" cy="33" r="3" fill="#171612"/><circle cx="170" cy="33" r="6" fill="#171612" opacity="0.08"/><text x="170" y="212" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#6B6857">수</text></g>
+          <g><circle cx="240" cy="46" r="3" fill="#171612"/><circle cx="240" cy="46" r="6" fill="#171612" opacity="0.08"/><text x="240" y="212" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#6B6857">목</text></g>
+          <g><circle cx="309" cy="32" r="3" fill="#171612"/><circle cx="309" cy="32" r="6" fill="#171612" opacity="0.08"/><text x="309" y="212" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#6B6857">금</text></g>
+          <g><circle cx="378" cy="135" r="3" fill="#171612"/><circle cx="378" cy="135" r="6" fill="#171612" opacity="0.08"/><text x="378" y="212" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#6B6857">토</text></g>
+          <g><circle cx="448" cy="124" r="3" fill="#171612"/><circle cx="448" cy="124" r="6" fill="#171612" opacity="0.08"/><text x="448" y="212" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#6B6857">일</text></g>
+
+          <text x="26" y="36" text-anchor="end" font-size="9" font-family="JetBrains Mono, monospace" fill="#C8C5B5">2,380</text>
+          <text x="26" y="192" text-anchor="end" font-size="9" font-family="JetBrains Mono, monospace" fill="#C8C5B5">0</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- PII 분포 -->
+    <div class="bg-ink-50 border border-ink-200 rounded shadow-card">
+      <div class="px-5 py-3.5 border-b border-ink-200">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-ink-500">PII 타입 분포</div>
+        <div class="text-[13px] text-ink-700 mt-0.5">이번 주 마스킹 건수</div>
+      </div>
+      <div class="p-5 space-y-2.5">
+        <!-- 7개 항목 -->
+        <div class="group">
+          <div class="flex items-baseline justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-tight pii-identity">주민번호</span>
+            <span class="font-mono text-[11px] text-ink-700 tabular">142</span>
+          </div>
+          <div class="h-[3px] bg-ink-200/60 rounded-full overflow-hidden">
+            <div class="h-full bg-ink-700" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-baseline justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-tight pii-contact">휴대전화</span>
+            <span class="font-mono text-[11px] text-ink-700 tabular">98</span>
+          </div>
+          <div class="h-[3px] bg-ink-200/60 rounded-full overflow-hidden">
+            <div class="h-full bg-ink-700" style="width: 69%"></div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-baseline justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-tight pii-contact">이메일</span>
+            <span class="font-mono text-[11px] text-ink-700 tabular">76</span>
+          </div>
+          <div class="h-[3px] bg-ink-200/60 rounded-full overflow-hidden">
+            <div class="h-full bg-ink-700" style="width: 54%"></div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-baseline justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-tight pii-identity">이름</span>
+            <span class="font-mono text-[11px] text-ink-700 tabular">64</span>
+          </div>
+          <div class="h-[3px] bg-ink-200/60 rounded-full overflow-hidden">
+            <div class="h-full bg-ink-700" style="width: 45%"></div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-baseline justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-tight pii-medical">환자ID</span>
+            <span class="font-mono text-[11px] text-ink-700 tabular">41</span>
+          </div>
+          <div class="h-[3px] bg-ink-200/60 rounded-full overflow-hidden">
+            <div class="h-full bg-ink-700" style="width: 29%"></div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-baseline justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-tight pii-identity">사업자번호</span>
+            <span class="font-mono text-[11px] text-ink-700 tabular">28</span>
+          </div>
+          <div class="h-[3px] bg-ink-200/60 rounded-full overflow-hidden">
+            <div class="h-full bg-ink-700" style="width: 20%"></div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-baseline justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-tight pii-location">주소</span>
+            <span class="font-mono text-[11px] text-ink-700 tabular">22</span>
+          </div>
+          <div class="h-[3px] bg-ink-200/60 rounded-full overflow-hidden">
+            <div class="h-full bg-ink-700" style="width: 15%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최근 활동 -->
+  <section>
+    <div class="flex items-baseline justify-between mb-4">
+      <h2 class="font-display text-[20px] font-medium tracking-title text-ink-900">최근 활동</h2>
+      <a href="#" class="text-[12px] text-cobalt-500 hover:text-cobalt-700 font-medium">전체 감사 로그 →</a>
+    </div>
+
+    <div class="bg-ink-50 border border-ink-200 rounded shadow-card overflow-hidden">
+      <table class="w-full">
+        <thead>
+          <tr class="border-b border-ink-200 bg-ink-100/40">
+            <th class="text-left px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-ink-500">시각</th>
+            <th class="text-left px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-ink-500">가상키</th>
+            <th class="text-left px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-ink-500">대상</th>
+            <th class="text-left px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-ink-500">모델</th>
+            <th class="text-left px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-ink-500">PII</th>
+            <th class="text-left px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-ink-500">상태</th>
+            <th class="text-left px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-ink-500">지연</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-ink-200 hover:bg-ink-100/30 transition">
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700 tabular">2분 전</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700">kp_a3f9...d12c</td>
+            <td class="px-5 py-3 text-[12px] text-ink-700">OpenAI</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500">gpt-5.4-mini</td>
+            <td class="px-5 py-3">
+              <div class="flex gap-1 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-identity">주민번호</span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-identity">이름 <span class="font-mono text-[10px] opacity-70">×2</span></span>
+              </div>
+            </td>
+            <td class="px-5 py-3"><span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 200</span></td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500 tabular">84ms</td>
+          </tr>
+
+          <tr class="border-b border-ink-200 hover:bg-ink-100/30 transition">
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700 tabular">5분 전</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700">kp_a3f9...d12c</td>
+            <td class="px-5 py-3 text-[12px] text-ink-700">Anthropic</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500">claude-sonnet-4-6</td>
+            <td class="px-5 py-3">
+              <div class="flex gap-1 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-contact">이메일</span>
+              </div>
+            </td>
+            <td class="px-5 py-3"><span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 200</span></td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500 tabular">112ms</td>
+          </tr>
+
+          <tr class="border-b border-ink-200 hover:bg-ink-100/30 transition">
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700 tabular">12분 전</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700">kp_77b1...e44a</td>
+            <td class="px-5 py-3 text-[12px] text-ink-700">OpenAI</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500">gpt-5.4</td>
+            <td class="px-5 py-3">
+              <div class="flex gap-1 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-contact">휴대전화</span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-medical">환자ID</span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-identity">이름</span>
+              </div>
+            </td>
+            <td class="px-5 py-3"><span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 200</span></td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500 tabular">203ms</td>
+          </tr>
+
+          <tr class="border-b border-ink-200 hover:bg-ink-100/30 transition">
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700 tabular">23분 전</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700">kp_77b1...e44a</td>
+            <td class="px-5 py-3 text-[12px] text-ink-700">Anthropic</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500">claude-haiku-4-5</td>
+            <td class="px-5 py-3"><span class="font-mono text-[11px] text-ink-300">—</span></td>
+            <td class="px-5 py-3"><span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 200</span></td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500 tabular">52ms</td>
+          </tr>
+
+          <tr class="hover:bg-ink-100/30 transition">
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700 tabular">41분 전</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-700">kp_a3f9...d12c</td>
+            <td class="px-5 py-3 text-[12px] text-ink-700">OpenAI</td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500">gpt-5.4-mini</td>
+            <td class="px-5 py-3">
+              <div class="flex gap-1 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-identity">주민번호</span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium pii-location">주소</span>
+              </div>
+            </td>
+            <td class="px-5 py-3"><span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-danger-700"><span class="w-1.5 h-1.5 rounded-full bg-danger-500"></span> 403</span></td>
+            <td class="px-5 py-3 font-mono text-[11px] text-ink-500 tabular">91ms</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="mt-16 pt-8 border-t border-ink-200">
+    <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink-500">
+      <span>데이터 체류 — Cloudflare ICN POP · Supabase Seoul</span>
+      <span>감사 로그 90일 보관</span>
+    </div>
+  </footer>
+
+</main>
+</div>
+</body>
+</html>

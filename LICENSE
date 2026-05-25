@@ -1,0 +1,43 @@
+MIT License
+
+Copyright (c) 2026 [seraparkdev]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+# 추가 안내 (한국어)
+
+본 라이선스는 MIT 라이선스의 표준 조항을 따릅니다. 핵심 요점:
+
+1. **자유 사용**: 상업적 사용, 수정, 배포, 사설/공개 사용 모두 가능
+2. **고지 의무**: 본 라이선스 전문과 저작권 고지를 포함해야 함
+3. **무보증**: 본 소프트웨어는 "있는 그대로" 제공되며, 모든 위험은
+   사용자가 부담함
+4. **책임 면제**: 본 소프트웨어 사용으로 발생하는 어떠한 손해(직접, 간접,
+   특별, 결과적 손해 포함)에 대해서도 저작권자는 책임지지 않음
+
+특히 다음 경우에 대해 명시적으로 책임을 부담하지 않음:
+- PII 탐지 누락으로 인한 개인정보 유출
+- PIPA, 의료법, 금융보안 가이드라인 등 한국 법규 위반
+- 의료 데이터, 금융 데이터 등 민감 데이터 처리 사고
+- 본 소프트웨어를 활용한 제3의 서비스에서 발생한 문제
+
+**의료/금융 등 민감한 환경에 본 소프트웨어를 사용하는 경우, 사용자는
+자체적으로 보안 검토, 데이터셋 검증, 외부 감사를 수행할 책임이 있습니다.**
